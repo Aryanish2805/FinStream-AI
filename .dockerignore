@@ -1,0 +1,9 @@
+*
+!*.py
+!requirements.txt
+!index.html
+!model/
+!model/**
+!dags/
+!dags/*.py
+!report_template.html

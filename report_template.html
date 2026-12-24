@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinStream | Threshold lab</title>
+<style>
+body{margin:5vh auto;width:min(92%,850px);background:#0b1624;color:#ecf3ff;font:16px/1.5 system-ui}
+main,article{background:#132438;padding:20px;border:1px solid #2c4057;border-radius:15px}
+section{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.1;margin:16px 0}
+h2{font-size:18px}p,article{color:#b8c7db}b{font-size:30px;display:block;color:#f8faff}
+strong,output{color:#5dead4}button{background:#5dead4;color:#092032;border:none;padding:10px 15px;border-radius:7px;cursor:pointer}
+input{width:100%;accent-color:#5dead4;margin:20px 0}aside{display:flex;justify-content:space-between;gap:12px;align-items:center}
+meter{display:block;width:100%;height:18px;accent-color:#5dead4}
+</style>
+<strong>FINSTREAM AI &nbsp; / &nbsp; MODEL EVALUATION</strong>
+<h1>Which transactions go to review?</h1>
+<p id="summary"></p>
+<main><aside><label for="cut">Review threshold &nbsp; <output id="value"></output></label><button id="reset">Reset to trained threshold</button></aside>
+<input type="range" min="0" max="1" step="0.001" id="cut">
+<aside><small>More reviews</small><small>Fewer reviews</small></aside>
+<p id="result" aria-live="polite"></p></main>
+<section><article>Fraud cases caught<b id="tp"></b></article><article>Fraud cases missed<b style="color:#ffb37c" id="fn"></b></article><article>False alerts<b id="fp"></b></article><article>Correctly cleared<b id="tn"></b></article></section>
+<main id="metrics"></main>
+<p>These results apply only to the indicated test set. XGBoost scores are uncalibrated. The original threshold maximized F1 on the validation set. Changing it here leaves the running service unchanged.</p>
+<script>
+const data=DATASET, el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-IN')
+el('summary').textContent=data.source+' · '+fmt(data.n)+' held-out events · '+fmt(data.positives)+' labeled fraud cases · ROC-AUC '+data.auc.toFixed(4)
+function update(cut){
+ let tp=0,fp=0
+ for(const [score,yes,no] of data.bins)if(score>=cut){tp+=yes;fp+=no}
+ const fn=data.positives-tp,tn=data.n-data.positives-fp
+ for(const [id,n] of Object.entries({tp,fp,fn,tn}))el(id).textContent=fmt(n)
+ el('value').textContent=(cut*100).toFixed(2)+'%'
+ el('result').textContent=fmt(tp+fp)+' transactions sent for review. '+fmt(tp)+' of them were labeled fraud.'
+ el('metrics').replaceChildren()
+ for(const [name,ratio] of [['Precision',tp/(tp+fp)],['Recall',tp/data.positives],['F1 score',2*tp/(2*tp+fp+fn)]]){
+ const p=document.createElement('p'),bar=document.createElement('meter')
+ p.textContent=name+' · '+(Number.isFinite(ratio)?(100*ratio).toFixed(2)+'%':'No reviews')
+ bar.value=ratio||0;p.append(bar);el('metrics').append(p)
+ }
+}
+function reset(){el('cut').value=data.cut;update(data.cut)}
+el('cut').oninput=e=>update(Number(e.target.value))
+el('reset').onclick=reset
+reset()
+</script></html>

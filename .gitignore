@@ -1,0 +1,11 @@
+.airflow.env
+.env
+*.db*
+.venv/
+mlruns/
+__pycache__/
+node_modules/
+*.csv
+*.parquet
+airflow-results/
+.vercel/

@@ -1,0 +1,41 @@
+{
+  "version": "56a1137ed66b4b509b225efb71ae852f",
+  "source": "Synthetic demo",
+  "features": [
+    "Amount",
+    "Prior mean",
+    "Amount vs history",
+    "Prior count",
+    "TRANSFER",
+    "CASH_OUT",
+    "PAYMENT",
+    "CASH_IN",
+    "DEBIT"
+  ],
+  "threshold": 0.4327946603298187,
+  "anomaly_threshold": 0.6233557505400518,
+  "splits": [
+    42000,
+    9000,
+    9000
+  ],
+  "metrics": {
+    "precision": 0.8714285714285714,
+    "recall": 0.5327510917030568,
+    "f1": 0.6612466124661247,
+    "roc_auc": 0.9857071661823227,
+    "average_precision": 0.7526941631276998,
+    "isolation_auc": 0.8365146356168776,
+    "prevalence": 0.025444444444444443
+  },
+  "confusion": [
+    [
+      8753,
+      18
+    ],
+    [
+      107,
+      122
+    ]
+  ]
+}
