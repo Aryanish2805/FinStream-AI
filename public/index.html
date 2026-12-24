@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07080a">
+<meta name="theme-color" content="#fbf8ed">
 <meta name="description" content="Explore 600 simulated transactions, inspect XGBoost risk scores and experiment with review thresholds in FinStream AI.">
 <title>FinStream AI — Transaction risk analytics</title>
-<link rel="preload" href="./inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./aurora.css">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
-<linearGradient id="fire" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#ffce7c"/><stop offset=".48" stop-color="#ff7545"/><stop offset="1" stop-color="#ff2d39"/></linearGradient>
-<symbol id="logo" viewBox="0 0 32 32"><path fill="url(#fire)" stroke="none" d="M16 1 31 16 16 31 1 16z"/><path d="M6 17h6l3-7 3 12 3-7h5" stroke="#191213" stroke-width="2.1"/></symbol>
+<symbol id="logo" viewBox="0 0 32 32"><path d="M2 11Q10 4 17 10T31 9M2 17Q10 10 17 16T31 15M2 23Q10 16 17 22T31 21" stroke-width="3"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/></symbol>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.8 5v6q0 7 8.2 11 8.2-4 8.2-11V5Z M12 8v4m0 3.5v.2"/></symbol>
@@ -21,25 +20,33 @@
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
 <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-6 4 3 5-8"/></symbol>
 </defs></svg>
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div></div></div>
 <nav>
 <a href="./" class="brand"><svg><use href="#logo"/></svg>FinStream AI</a>
 <div class="links" id="links"><a href="dashboard.html#transactions">Transactions</a><a href="dashboard.html#model">Model</a><a href="evaluation.html">Threshold lab</a><a href="https://github.com/Aryanish2805/FinStream-AI/blob/main/GUIDE.md">Docs</a></div>
 <a class="git" href="https://github.com/Aryanish2805/FinStream-AI">GitHub <svg style="width:14px;margin-left:4px;transform:rotate(-45deg)"><use href="#arrow"/></svg></a>
-<a class="navcta" href="dashboard.html"><svg><use href="#grid"/></svg>Dashboard</a>
+<a class="navcta" href="dashboard.html">Open dashboard <svg><use href="#arrow"/></svg></a>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
 </nav>
 <main>
-<div class="chip"><i></i> Interactive demo <span>·</span> 600 simulated transactions</div>
-<h1 class="headline">Spot the <em>risk.</em><br>See what drove it.</h1>
-<p class="subtitle">Explore flagged transactions, see why the model scored them that way, and test how a new threshold changes the review queue.</p>
-<div class="actions">
-<a href="dashboard.html" class="key"><svg><use href="#grid"/></svg>Open dashboard</a>
-<a href="dashboard.html" class="key" download="FinStream-Demo.html"><svg><use href="#download"/></svg>Download demo</a>
+<section class="hero"><div class="copy">
+<div class="chip"><i></i>Interactive demo &nbsp;·&nbsp; 600 simulated transactions</div>
+<h1 class="headline">Spot the risk.<br>See what <em>drove it.</em></h1>
+<p class="subtitle">Follow a transaction from the first alert to the model’s explanation. See how changing the threshold affects which payments get flagged.</p>
+<div class="actions"><a class="primary" href="dashboard.html">Explore dashboard <svg><use href="#arrow"/></svg></a>
+<a href="dashboard.html" class="download" download="FinStream-Demo.html"><svg><use href="#download"/></svg>Download demo</a></div>
 </div>
-<div class="caption">Offline HTML · Works on Mac and Windows</div>
+<figure><img src="river.webp" alt="An engraved river winding through hills beneath a stone bridge at sunrise"></figure>
+</section>
+<section class="paths">
+<div class="heading"><h2>Explore FinStream</h2><button id="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Quick search <kbd>/</kbd></button></div>
+<div class="cards">
+<a href="dashboard.html#review"><span><svg><use href="#shield"/></svg></span><h3>Review queue</h3><p>Inspect flagged payments and see which factors raised or lowered their scores.</p><b>Review transactions <svg><use href="#arrow"/></svg></b></a>
+<a href="dashboard.html#model"><span><svg><use href="#chart"/></svg></span><h3>Model performance</h3><p>Compare precision and recall across 9,000 held-out synthetic transactions.</p><b>View results <svg><use href="#arrow"/></svg></b></a>
+<a href="evaluation.html"><span><svg><use href="#tune"/></svg></span><h3>Threshold lab</h3><p>Move the cutoff and compare false alerts with the fraud cases the model misses.</p><b>Try the slider <svg><use href="#arrow"/></svg></b></a>
+</div></section>
+<dialog aria-label="Quick search">
 <section class="launcher" aria-label="FinStream command menu">
-<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="Find a command" autocomplete="off" aria-label="Find a command" aria-controls="results"><span class="cursor"></span><span class="mode">Command</span></label>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" placeholder="Find a command" autocomplete="off" aria-label="Find a command" aria-controls="results"></label>
 <div id="results">
 <a href="dashboard.html#review" class="active" data-tags="review fraud flagged alerts"><svg><use href="#shield"/></svg>Inspect flagged transactions<kbd>1</kbd></a>
 <a href="dashboard.html#transactions" data-tags="feed account lookup payments"><svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>Browse transaction feed<kbd>2</kbd></a>
@@ -47,11 +54,9 @@
 <a href="evaluation.html" data-tags="threshold lab cutoff evaluation"><svg><use href="#tune"/></svg>Adjust the review threshold<kbd>4</kbd></a>
 <div hidden id="empty">No commands found. Try “review” or “model”.</div>
 </div>
-<footer><span>↑ ↓ Navigate</span><span>↵ Open</span><span>Esc Clear</span><svg><use href="#logo"/></svg></footer>
-</section>
+<footer><span>↑ ↓ Navigate</span><span>↵ Open</span><span>Esc Close</span><svg><use href="#logo"/></svg></footer>
+</section><button class="close" aria-label="Close">×</button></dialog>
 <a href="https://github.com/Aryanish2805/FinStream-AI#architecture" class="more">Explore architecture <svg><use href="#arrow"/></svg></a>
 </main>
-<a class="badge" href="dashboard.html#model"><svg><use href="#chart"/></svg><div>Model evaluation<b>9,000 test events</b></div></a>
-<button id="motion" aria-label="Pause background" title="Pause background"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg></button>
 <script src="./launcher.js"></script>
 </body></html>

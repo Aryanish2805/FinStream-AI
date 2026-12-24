@@ -5,7 +5,7 @@ import {Sun,Moon,Layers,ArrowDownLeft,CreditCard,ArrowUpFromLine,Landmark,ChartP
 const offline=!!window.snapshot
 const hosted=offline && location.protocol!=="file:"
 const nav=[['Overview',LayoutDashboard],['Transactions',ArrowLeftRight],['Review queue',ShieldAlert],['Model performance',BrainCircuit],['Pipeline health',Activity]]
-const colors=['#8c86ff','#49dcca','#5ba8ff','#ffb766','#ed86bd']
+const colors=['#36725a','#d0834c','#8fa96e','#d6b359','#9b6252']
 const kinds=['TRANSFER','CASH_OUT','PAYMENT','CASH_IN','DEBIT']
 const label=s=>s[0]+s.slice(1).toLowerCase().replace('_',' ')
 const pct=x=>(100*x).toFixed(1)+'%'
@@ -87,7 +87,7 @@ function Spark({rows,index}){
  return <svg className="spark" viewBox="0 0 88 30" aria-hidden="true"><defs><linearGradient id={'mini'+index} x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".34"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs><path d={path+' L88 30 H0 Z'} fill={'url(#mini'+index+')'}/><path d={path} stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinejoin="round"/></svg>
 }
 function App(){
- const [light,theme]=state(()=>{try{return localStorage.getItem('fs-mode')==='light'}catch{return false}})
+ const [light,theme]=state(()=>{try{return localStorage.getItem('fs-mode')!=='dark'}catch{return true}})
  effect(()=>{document.body.classList.toggle('light',light);try{localStorage.setItem('fs-mode',light?'light':'dark')}catch{}},[light])
 
  const [d,data]=state(window.snapshot),[failed,fail]=state(false),[paused,pause]=state(false),[page,go]=state(()=>Math.max(0,['overview','transactions','review','model','health'].indexOf(location.hash.slice(1)))),[mobile,menu]=state(false),[row,open]=state(null),[count,limit]=state(600),[q,search]=state(''),[filter,choose]=state('All types'),[status,change]=state('All scores'),[offset,move]=state(0)
@@ -104,7 +104,7 @@ function App(){
  const summary=[['Transactions',rows.length,ArrowLeftRight,'Scored events'],['Total volume',unit+num(Math.round(sum(rows))),Wallet,'In selected window'],['Flagged for review',review.length,Flag,'Score ≥ '+pct(md.threshold)],['Anomalies',rows.filter(r=>r.unusual).length,ScanLine,'Isolation Forest']]
  return <>
  {mobile&&<div className="shade" onClick={()=>menu(false)}/>}
- <nav className={mobile?'show':''}><div className="brand"><div><Layers size={24}/></div>{hosted?<a href="./" style={{color:'inherit',textDecoration:'none',margin:0}}>FinStream <em>AI</em></a>:<>FinStream <em>AI</em></>}</div>
+ <nav className={mobile?'show':''}><div className="brand"><div><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3"><path d="M2 11Q10 4 17 10T31 9M2 17Q10 10 17 16T31 15M2 23Q10 16 17 22T31 21"/></svg></div>{hosted?<a href="./" style={{color:'inherit',textDecoration:'none',margin:0}}>FinStream <em>AI</em></a>:<>FinStream <em>AI</em></>}</div>
  <small>WORKSPACE</small>{nav.map(([name,Icon],i)=><button className={page===i?'active':''} key={i} aria-current={page===i?"page":undefined} onClick={()=>navigate(i)}><Icon size={18}/>{name}{i===2&&<b>{review.length}</b>}</button>)}
  {(!offline||hosted)&&<a className="lab" target="_blank" rel="noopener" href={hosted?'/evaluation.html':'/evaluation'}><BrainCircuit size={19}/>Threshold lab<ArrowUpRight size={16}/></a>}<div className="profile"><strong>AR</strong><div>Aryanish Rathore<small>Data engineering</small></div></div></nav>
  <main><header className="top"><button className="burger" aria-label="Menu" onClick={()=>menu(true)}><Menu/></button><div className="crumb">Monitoring <ChevronRight size={14}/> <b>{nav[page][0]}</b></div>

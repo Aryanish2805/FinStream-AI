@@ -3,11 +3,10 @@ import {Palette,Pause,Play} from 'lucide-react'
 
 // Inspired by Kevin Levron's Tubes Cursor. Parameterized tube surfaces in WebGL.
 const palettes=[
- ['#7052ff','#25eaff','#fa52cf','#adaaff'],
- ['#00efbc','#127aff','#60faff','#7afccc'],
- ['#ff316e','#ff922f','#c051ff','#ffd3a7'],
- ['#c1fc49','#1dd6e9','#7364ff','#d5fff5'],
- ['#fd50e8','#6245ff','#ff966e','#ffbef0']
+ ['#718e56','#e9be70','#72a88b','#fcf4ce'],
+ ['#88ad82','#b86c40','#ebc088','#ffdba4'],
+ ['#b0c487','#619c7c','#f0bd5d','#e5f3bb'],
+ ['#ae784b','#d39962','#a6b653','#fff2e3']
 ]
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)
 const vs=`
@@ -178,7 +177,7 @@ export default function TubesBackground({children,className='',enableClickIntera
   <svg className="backup" aria-hidden="true" hidden={!fallback} viewBox="0 0 1000 180" preserveAspectRatio="none">{[0,1,2].map(i=><path key={i} strokeWidth={14-2*i} fill="none"/>)}</svg>
   {children}
   <div className="fx">
-   {enableClickInteraction&&<button title="Shuffle neon colors" aria-label="Shuffle neon colors" onClick={shuffle}><Palette/></button>}
+   {enableClickInteraction&&<button title="Shuffle colors" aria-label="Shuffle colors" onClick={shuffle}><Palette/></button>}
    <button title={paused?'Play animation':'Pause animation'} aria-label={paused?'Play animation':'Pause animation'} onClick={()=>setPaused(!paused)}>{paused?<Play/>:<Pause/>}</button>
   </div>
  </header>

@@ -108,3 +108,36 @@ article a{color:var(--accent)}.cold{background:var(--panel);color:var(--text);bo
 .fx button:hover svg{transform:rotate(-16deg) scale(1.16)}
 @media(max-width:760px){.tubes{padding:20px;min-height:205px;align-content:space-between}.tubes:before{background:linear-gradient(160deg,#080e24fa 0%,#080e24a8 38%,transparent 65%,#080e24b0)}.tubes .fx{top:auto;bottom:22px;right:15px}.tubes small{font-size:10px}.tubes .tools{width:auto}.tubes .primary,.tubes select{padding:10px 9px}.tubes .primary{font-size:11px}}
 @media(max-width:385px){.tubes{padding:14px}.tubes .fx{right:12px;bottom:16px;gap:4px}.fx button{padding:6px}.tubes .tools{gap:5px}.tubes .primary,.tubes select{padding:10px 6px;font-size:10px}}
+
+/* FinStream — cream and woodland themes */
+body{--bg:#112b22;--panel:#1b382e;--panel2:#254738;--stroke:#365445;--faint:#304f40;--ink:#fff9e9;--text:#e1e6d7;--soft:#b1c6b5;--accent:#9ecb94;--mint:#b1dbab;--surface:var(--panel);background:var(--bg);font-size:14px}
+body.light{--bg:#fbf8ed;--panel:#fffdf6;--panel2:#f7f4e9;--stroke:#dcdccc;--faint:#e8e8d9;--ink:#173f31;--text:#3c5748;--soft:#586b5d;--accent:#296246;--mint:#285e45;--surface:var(--panel);background:var(--bg)}
+.brand,h1,h2,h3,.big,.ring b,.stat .big{font-family:Fraunces,Georgia,serif;font-weight:490;letter-spacing:-.035em}
+.brand{font-size:23px;font-weight:540;gap:7px}.brand div{background:none;transform:none;color:#fcf5df;box-shadow:none}.brand em{color:inherit;font-size:inherit;font-weight:inherit;margin:0}
+nav{background:#143f30;color:#f9f8e8;border-color:#194b3c}
+nav button,nav>small,.profile small{color:#ccdbce}nav button:hover,nav button:focus-visible,.lab:hover{color:#fffbee;background:#2c5743;border-color:#b0c1a9}
+nav button.active{color:#163d2c;background:#f4efda;box-shadow:none}
+nav button.active svg,nav button.active:is(:hover,:focus-visible) svg{color:#245a3d}
+nav button:is(:hover,:focus-visible) svg{color:#f1cc86;filter:none}
+nav button b{color:#ffcc95;background:#88502c88}.active b{color:#8a451e;background:#f1d7ae}
+.profile strong{background:#e9d8a9;color:#163d2c}.profile{border-color:#38604a}.lab{background:#204d3c;color:#fdf9e8;border-color:#416851}
+.primary,.primary:hover,.primary:focus-visible{border-radius:30px;border-color:#24543c;background:#174831;color:#fffdf4;box-shadow:none}
+.primary:hover,.primary:focus-visible{background:#276345}
+body:not(.light) .primary{background:#e2ebce;color:#123727}
+.stat,article{border-radius:18px;box-shadow:none}
+.stat{--tone:#6e985b}.s1{--tone:#46886c}.s2{--tone:#bf7335}.s3{--tone:#a88643}
+.stat .big{font-weight:510;letter-spacing:-.04em}
+.light .stat{background:#edf0df}.light .s1{background:#e6efe6}.light .s2{background:#f8ecd9}.light .s3{background:#f3efdd}
+.stat:before{display:none}.light .icon{background:#fffaf0;color:#21573c}
+h3{font-size:20px}.line b{color:var(--ink)}
+.curve,.ring{filter:none;box-shadow:none}.pointer{box-shadow:0 0 0 4px #8aaa7545}
+.light .pill{background:#e2efdd}.light .pill.warn{background:#fae6cf;color:#974a1e}
+.tubes{background:linear-gradient(100deg,#113b2b,#245139);border-color:#395d41}
+.tubes:before{background:linear-gradient(90deg,#143f30 0%,#143f30ef 22%,#143f3040 61%,transparent)}
+.tubes small,.tubes h1{color:#fff9e7;text-shadow:0 2px 5px #163725}
+.fx button,.tubes select{background:#163d2bec;color:#fff9e8}
+.fx button:hover,.tubes select:hover{background:#305d42;border-color:#eeefd6}
+.tubes .primary{background:#fff9e7!important;color:#174632!important}
+.cold{background:var(--panel2);color:var(--text)}
+@media(max-width:760px){.tubes:before{background:linear-gradient(155deg,#143f30 0%,#143f30be 39%,transparent 80%)}.tubes h1{font-size:28px}.trend h3{font-size:17px}.stat header{font-size:11px}}
+@media(max-width:365px){.stat header{font-size:10px}.stat .big{font-size:18px}.trend h3{font-size:15px}}
