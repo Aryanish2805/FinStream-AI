@@ -31,6 +31,7 @@ jobs:
       - run: pip install 'httpx>=0.27,<0.29'
       - run: docker compose up --build -d
       - run: python monitor.py --stack
+      - run: docker compose exec -T spark python /app/verify_lake.py
       - if: failure()
         run: docker compose logs --tail=40 dashboard consumer spark warehouse
       - if: always()
