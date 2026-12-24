@@ -213,3 +213,9 @@ Open http://localhost:9001 and select the finstream bucket. Local demo credentia
 Each independent query triggers every 60 seconds. Layers can temporarily reflect different offsets. Each reads Kafka directly with shared Spark transformations. The local driver stages one Parquet file per batch, then uploads it with a deterministic name so a retried batch replaces its prior object. Keep the metrics checkpoint volume, broker and object volume together. Resetting only checkpoints can overwrite earlier batches. Never combine old and new Gold snapshots. Complete snapshots grow over time and this single-machine design is intended for short demonstrations.
 
 The local check_spark.py test uses filesystem storage. The container check verifies MinIO object presence. Inspect Spark logs if the checks fail. The three lake queries share a Spark process with dashboard analytics, so a failed upload can restart analytics.
+
+## Interactive dashboard header
+
+Move across a page header to bend the neon tubes. Click its background or use the palette button for another color combination. The play and pause control affects only the header. Motion starts paused when reduced motion is enabled. The component renders its own WebGL geometry and falls back to SVG when WebGL is unavailable. No runtime CDN is needed.
+
+The interactive tubes are inspired by [Kevin Levron’s Tubes Cursor](https://www.framer.com/@kevin-levron/). The React component in web/TubesBackground.jsx accepts children, className and enableClickInteraction.

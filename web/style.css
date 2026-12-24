@@ -93,3 +93,18 @@ article a{color:var(--accent)}.cold{background:var(--panel);color:var(--text);bo
 .live.muted i{box-shadow:none}
 .lab:focus-visible svg:last-child{transform:translate(3px,-3px)}
 @media(max-width:520px){.table .tools{width:100%;display:grid;grid-template-columns:1fr 1fr}.table label{grid-column:span 2}.table input{width:100%}.table select{width:100%}.table td,.table th{padding:12px 9px}.table th:first-child,.table td:first-child{display:none}.table footer .tools{width:auto}}
+
+/* Interactive neon header, isolated from charts and table controls. */
+.tubes{position:relative;isolation:isolate;overflow:hidden;min-height:164px;padding:28px;border-radius:20px;border:1px solid #333759;background:radial-gradient(ellipse at 67% 60%,#241b54,transparent 61%),#080c20;color:white;cursor:crosshair}
+.tubes canvas,.tubes .backup,.tubes:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.tubes .backup{filter:drop-shadow(0 0 7px #895dff)}.tubes .backup[hidden]{display:none}
+.tubes:before{content:"";background:linear-gradient(90deg,#0c1026 1%,#0c1026ed 19%,#0c102635 47%,transparent 72%,#080c205c);z-index:-1}
+.tubes h1{font-size:clamp(27px,2.6vw,40px);letter-spacing:-1.4px;text-shadow:0 2px 16px #09091e}
+.tubes small{color:#e1e2fc;text-shadow:0 1px 5px #040414,0 0 9px #040414}
+.tubes .tools{align-self:flex-end;gap:9px}
+.tubes .fx{display:flex;position:absolute;right:24px;top:16px;gap:7px}
+.fx button,.tubes select{background:#10132cdb;border:1px solid #ffffff42;color:white;backdrop-filter:blur(9px);color-scheme:dark}
+.fx button{padding:8px;border-radius:50%}.fx button:hover,.tubes select:hover{background:#353363;border-color:#c1bbff}
+.fx button:hover svg{transform:rotate(-16deg) scale(1.16)}
+@media(max-width:760px){.tubes{padding:20px;min-height:205px;align-content:space-between}.tubes:before{background:linear-gradient(160deg,#080e24fa 0%,#080e24a8 38%,transparent 65%,#080e24b0)}.tubes .fx{top:auto;bottom:22px;right:15px}.tubes small{font-size:10px}.tubes .tools{width:auto}.tubes .primary,.tubes select{padding:10px 9px}.tubes .primary{font-size:11px}}
+@media(max-width:385px){.tubes{padding:14px}.tubes .fx{right:12px;bottom:16px;gap:4px}.fx button{padding:6px}.tubes .tools{gap:5px}.tubes .primary,.tubes select{padding:10px 6px;font-size:10px}}
