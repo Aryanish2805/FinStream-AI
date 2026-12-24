@@ -4,9 +4,9 @@
 
 FinStream follows simulated payments from ingestion to review. Open **Review queue**, choose a flagged transfer and inspect which features moved its score. In the threshold lab, compare missed cases with false alerts as you adjust the cutoff.
 
-The public dashboard polls a serverless Node API every ten seconds. Each request reconstructs the latest 600 synthetic payments at one per second and scores them with the exported XGBoost and Isolation Forest models. No background broker runs on Vercel. Guest marks stay in your browser. Sign in with a private workspace key to store marks in Vercel Blob. The downloaded HTML still works offline. The local application streams new simulated events and supports the optional data infrastructure below.
+The public dashboard polls a serverless Node API every ten seconds. Railway publishes one synthetic payment per second to a private Kafka broker. A consumer saves the events in SQLite and exposes a [read-only window](https://stream-store-production.up.railway.app/window) and [health check](https://stream-store-production.up.railway.app/health). Vercel scores the latest 600 events with XGBoost and Isolation Forest. The dashboard labels simulator fallback if the feed is stale or unavailable. Guest marks stay in your browser. Sign in with a private workspace key to store marks in Vercel Blob. The downloaded HTML still works offline. The local application streams new simulated events and supports the optional data infrastructure below.
 
-## Architecture
+## Full Docker architecture
 
 ```mermaid
 flowchart TD

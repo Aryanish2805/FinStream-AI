@@ -226,7 +226,7 @@ The hosted dashboard requires the cloud API. Open FinStream-Demo.html locally fo
 
 ## Cloud deployment and checks
 
-The hosted simulator is a deterministic rolling window. Event IDs depend on the UTC second. The API reconstructs up to five prior payments per account from the preceding 30 minutes. Cold starts rebuild the window. No bank data, Kafka broker or durable event archive is involved. The homepage categories and four sample payments describe the dated offline snapshot.
+The fallback simulator is a deterministic rolling window. Event IDs depend on the UTC second. The API reconstructs up to five prior payments per account from the preceding 30 minutes. Cold starts rebuild the window. No bank data, Kafka broker or durable event archive is involved. The homepage categories and four sample payments describe the dated offline snapshot.
 
 Run python export_cloud.py after retraining with synthetic data. Run python -m unittest with Node 24 and Python 3.12 installed. The parity test compares predictions and per-feature contributions against Python. Package cloud/api, cloud/score.js, cloud/model.gz, the cloud package files and vercel.json at the deploy root beside public/. Link a private Blob store using BLOB_READ_WRITE_TOKEN on the server only. Use separate stores for untrusted preview environments.
 
@@ -244,4 +244,4 @@ The private finstream-ingest broker uses apache/kafka-native:3.9.1, one partitio
 
 The repository includes the staged Spark extension in railway/stream.ts. railway/minutes.py and railway/run.sh are designed for the apache/spark:3.5.5-python3 service every ten minutes. It reads the previous hour, deduplicates by second and sends complete 60-event aggregates to the minutes topic. This differs from the Docker warehouse workflow. A staged configuration does not mean Spark is running.
 
-The public Vercel site defaults to its own simulator. cloud/stream.js supports an optional approved read-only source through FINSTREAM_READ_ORIGIN. Without that setting it makes no external request. If configured, stale or invalid responses switch the dashboard to Simulator fallback. Test with node --test cloud/stream.test.js. Package cloud/stream.js alongside score.js on the next deployment.
+Production uses FINSTREAM_READ_ORIGIN=https://stream-store-production.up.railway.app for read-only synthetic events. The monitor checks for Kafka on two requests and fails if either reports fallback. Without that setting it makes no external request. If configured, stale or invalid responses switch the dashboard to Simulator fallback. Test with node --test cloud/stream.test.js. Package cloud/stream.js alongside score.js when deploying.

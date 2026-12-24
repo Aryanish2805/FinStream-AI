@@ -10,8 +10,8 @@ def check(base,stack=False):
             assert health['store']=='available'
         data=get('overview')
         assert data['worker'] and data['rows']
+        assert data['source']=='Kafka', data['source']
         if stack:
-            assert data['source']=='Kafka'
             assert get('minutes')['minutes']
             assert get('warehouse')['customers']
         else:
@@ -20,6 +20,7 @@ def check(base,stack=False):
             assert client.get('/api/reviews').status_code==401
         time.sleep(5)
         nxt=get('overview')
+        assert nxt['source']=='Kafka', nxt['source']
         assert nxt['rows'][0]['seq']>data['rows'][0]['seq']
         assert abs(time.time()-nxt['last'])<60
         print('Healthy',data['source'],data['model']['version'])
