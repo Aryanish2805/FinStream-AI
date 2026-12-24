@@ -216,10 +216,10 @@ The local check_spark.py test uses filesystem storage. The container check verif
 
 ## Interactive dashboard header
 
-Move across a page header to bend the colored tubes. Click its background or use the palette button for another color combination. The play and pause control affects only the header. Motion starts paused when reduced motion is enabled. The component renders its own WebGL geometry and falls back to SVG when WebGL is unavailable. No runtime CDN is needed.
+Move across a page header to bend the monochrome tubes. Click its background or use the palette button for another color combination. The play and pause control affects only the header. Motion starts paused when reduced motion is enabled. The component renders its own WebGL geometry and falls back to SVG when WebGL is unavailable. No runtime CDN is needed.
 
 The interactive tubes are inspired by [Kevin Levron’s Tubes Cursor](https://www.framer.com/@kevin-levron/). The React component in web/TubesBackground.jsx accepts children, className and enableClickInteraction.
 
 ## Public landing page
 
-Serve public/ as a static directory. The homepage uses local Fraunces and DM Sans fonts, an engraved river illustration and the launcher in launcher.js. Press / to search, navigate with arrows and press Enter, or use 1 through 4 outside the input. The download link saves the self-contained dashboard. The public dashboard supports #transactions, #review, #model and #health deep links. To rebuild it from web/, use node build.cjs snapshot.json ../public/dashboard.html with synthetic data only. Preserve the separate landing page at public/index.html.
+Serve public/ as a static directory. The homepage uses local Syne and Sora fonts, a scroll-driven portal, a keyboard-accessible deck and the launcher in launcher.js. Press / to search, navigate with arrows and press Enter, or use 1 through 4 outside the input. The download link saves the self-contained dashboard. The public dashboard supports #transactions, #review, #model and #health deep links. To rebuild it from web/, use node build.cjs snapshot.json ../public/dashboard.html with synthetic data only. Preserve the separate landing page at public/index.html.

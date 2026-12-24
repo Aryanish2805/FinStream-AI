@@ -3,10 +3,10 @@ import {Palette,Pause,Play} from 'lucide-react'
 
 // Inspired by Kevin Levron's Tubes Cursor. Parameterized tube surfaces in WebGL.
 const palettes=[
- ['#718e56','#e9be70','#72a88b','#fcf4ce'],
- ['#88ad82','#b86c40','#ebc088','#ffdba4'],
- ['#b0c487','#619c7c','#f0bd5d','#e5f3bb'],
- ['#ae784b','#d39962','#a6b653','#fff2e3']
+ ['#717171','#e9e9e9','#727272','#fcfcfc'],
+ ['#888888','#b8b8b8','#ebebeb','#ffffff'],
+ ['#b0b0b0','#616161','#f0f0f0','#e5e5e5'],
+ ['#aeaeae','#d3d3d3','#a6a6a6','#ffffff']
 ]
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)
 const vs=`
@@ -88,7 +88,7 @@ function renderer(canvas){
    gl.uniform2f(u.size,canvas.width,canvas.height);gl.uniform2f(u.mouse,m.x,m.y)
    gl.uniform1f(u.force,m.f);gl.uniform1f(u.t,time);gl.uniform3fv(u.light,rgb(p[3]))
    const len=(steps+1)*2
-   for(const halo of [1,0]){
+   for(const halo of [0]){
      gl.uniform1f(u.halo,halo)
      if(halo){gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE)}
      else{gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND)}

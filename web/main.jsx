@@ -5,7 +5,7 @@ import {Sun,Moon,Layers,ArrowDownLeft,CreditCard,ArrowUpFromLine,Landmark,ChartP
 const offline=!!window.snapshot
 const hosted=offline && location.protocol!=="file:"
 const nav=[['Overview',LayoutDashboard],['Transactions',ArrowLeftRight],['Review queue',ShieldAlert],['Model performance',BrainCircuit],['Pipeline health',Activity]]
-const colors=['#36725a','#d0834c','#8fa96e','#d6b359','#9b6252']
+const colors=['#978e81','#b3bfc1','#777f83','#d9c9af','#595f66']
 const kinds=['TRANSFER','CASH_OUT','PAYMENT','CASH_IN','DEBIT']
 const label=s=>s[0]+s.slice(1).toLowerCase().replace('_',' ')
 const pct=x=>(100*x).toFixed(1)+'%'
@@ -33,7 +33,7 @@ function Trend({rows,unit}){
  <small>{size} events per group · oldest to newest</small>
  <div className="plot" onMouseLeave={()=>over(null)} onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();over(Math.max(0,Math.round((e.clientX-r.left)/r.width*(pt.length-1))))}}>
  {[4,3,2,1,0].map(i=>{let n=top*i/4;return <div key={i} className="grid" style={{top:(174-i*42)/1.8+'%'}}><small>{n>=1000?+(n/1000).toFixed(1)+'k':+n.toFixed(1)}</small></div>})}
- {pt.length>0&&<><svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stopColor="var(--accent)" stopOpacity=".32"/><stop offset="1" stopColor="var(--accent)" stopOpacity=".015"/></linearGradient></defs>
+ {pt.length>0&&<><svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stopColor="var(--soft)" stopOpacity=".32"/><stop offset="1" stopColor="var(--soft)" stopOpacity=".015"/></linearGradient></defs>
  <path d={line+' L600 174 H0 Z'} fill="url(#fade)"/><path d={line} className="curve" stroke="var(--accent)" strokeWidth="2.6" fill="none" vectorEffect="non-scaling-stroke"/></svg>
  <div className="pointer" style={{left:pt[idx][0]/6+'%',top:pt[idx][1]/1.8+'%'}}>{hover!==null&&<strong>{metric==='Volume'?unit:''}{num(values[idx])}</strong>}</div></>}
  </div><footer>{[0,.5,1].map(f=><small key={f}>{groups.length?'#'+groups[Math.round(f*(groups.length-1))][0].seq:'—'}</small>)}</footer></article>
@@ -87,8 +87,8 @@ function Spark({rows,index}){
  return <svg className="spark" viewBox="0 0 88 30" aria-hidden="true"><defs><linearGradient id={'mini'+index} x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".34"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs><path d={path+' L88 30 H0 Z'} fill={'url(#mini'+index+')'}/><path d={path} stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinejoin="round"/></svg>
 }
 function App(){
- const [light,theme]=state(()=>{try{return localStorage.getItem('fs-mode')!=='dark'}catch{return true}})
- effect(()=>{document.body.classList.toggle('light',light);try{localStorage.setItem('fs-mode',light?'light':'dark')}catch{}},[light])
+ const [light,theme]=state(()=>{try{return localStorage.getItem('fs-label-mode')==='light'}catch{return false}})
+ effect(()=>{document.body.classList.toggle('light',light);try{localStorage.setItem('fs-label-mode',light?'light':'dark')}catch{}},[light])
 
  const [d,data]=state(window.snapshot),[failed,fail]=state(false),[paused,pause]=state(false),[page,go]=state(()=>Math.max(0,['overview','transactions','review','model','health'].indexOf(location.hash.slice(1)))),[mobile,menu]=state(false),[row,open]=state(null),[count,limit]=state(600),[q,search]=state(''),[filter,choose]=state('All types'),[status,change]=state('All scores'),[offset,move]=state(0)
  const [saved,save]=state(()=>{try{return JSON.parse(localStorage.getItem('fs-checked')||'[]')}catch{return []}})
