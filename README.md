@@ -1,6 +1,6 @@
 # FinStream AI
 
-[Explore the dashboard](https://finstream-aryanish.vercel.app/) · [Try the threshold lab](https://finstream-aryanish.vercel.app/evaluation.html) · [Setup and operating guide](GUIDE.md)
+[Project homepage](https://finstream-aryanish.vercel.app/) · [Explore the dashboard](https://finstream-aryanish.vercel.app/dashboard.html) · [Try the threshold lab](https://finstream-aryanish.vercel.app/evaluation.html) · [Setup and operating guide](GUIDE.md)
 
 FinStream follows simulated payments from ingestion to review. Open **Review queue**, choose a flagged transfer and inspect which features moved its score. In the threshold lab, compare missed cases with false alerts as you adjust the cutoff.
 
@@ -44,6 +44,6 @@ The seeded synthetic split contains 42,000 training, 9,000 validation and 9,000 
 
 ## Release
 
-Only the three files in public/ belong on the static host. Deploy that directory as a static site without a build step. The dashboard uses embedded synthetic data and the threshold lab uses aggregated test results. Keep database volumes, credentials, real transactions and internal tools off the public site.
+Only the files in public/ belong on the static host. Deploy that directory as a static site without a build step. The dashboard uses embedded synthetic data and the threshold lab uses aggregated test results. Keep database volumes, credentials, real transactions and internal tools off the public site.
 
 The root index.html is the API client. FinStream-Demo.html works offline. Frontend sources are in web/. The GitHub Actions workflow builds the client, runs Python tests and validates the base Compose configuration. GitHub publishing and Vercel deployment are separate operations.

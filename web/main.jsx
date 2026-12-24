@@ -90,7 +90,7 @@ function App(){
  const [light,theme]=state(()=>{try{return localStorage.getItem('fs-mode')==='light'}catch{return false}})
  effect(()=>{document.body.classList.toggle('light',light);try{localStorage.setItem('fs-mode',light?'light':'dark')}catch{}},[light])
 
- const [d,data]=state(window.snapshot),[failed,fail]=state(false),[paused,pause]=state(false),[page,go]=state(0),[mobile,menu]=state(false),[row,open]=state(null),[count,limit]=state(600),[q,search]=state(''),[filter,choose]=state('All types'),[status,change]=state('All scores'),[offset,move]=state(0)
+ const [d,data]=state(window.snapshot),[failed,fail]=state(false),[paused,pause]=state(false),[page,go]=state(()=>Math.max(0,['overview','transactions','review','model','health'].indexOf(location.hash.slice(1)))),[mobile,menu]=state(false),[row,open]=state(null),[count,limit]=state(600),[q,search]=state(''),[filter,choose]=state('All types'),[status,change]=state('All scores'),[offset,move]=state(0)
  const [saved,save]=state(()=>{try{return JSON.parse(localStorage.getItem('fs-checked')||'[]')}catch{return []}})
  effect(()=>{if(offline||paused)return
  let active=true,t
@@ -100,11 +100,11 @@ function App(){
  const rows=d.rows.slice(0,count),review=rows.filter(r=>r.review),unit=d.source==='PaySim'?'':'₹',md=d.model
  const result=(page===2?review:rows).filter(r=>(filter==='All types'||r.kind===filter)&&[r.account,r.id].some(x=>x.toLowerCase().includes(q.trim().toLowerCase()))&&(status==='All scores'||(status==='Review'?r.review:status==='Unusual'?r.unusual:status==='Checked'?saved.includes(r.id):!saved.includes(r.id))))
  const size=page===0?6:15,start=Math.min(offset,Math.max(0,Math.floor((result.length-1)/size)*size))
- function navigate(i,k='All types'){go(i);menu(false);choose(k);move(0);search('');change('All scores');window.scrollTo(0,0)}
+ function navigate(i,k='All types'){if(hosted)history.replaceState(null,'','#'+['overview','transactions','review','model','health'][i]);go(i);menu(false);choose(k);move(0);search('');change('All scores');window.scrollTo(0,0)}
  const summary=[['Transactions',rows.length,ArrowLeftRight,'Scored events'],['Total volume',unit+num(Math.round(sum(rows))),Wallet,'In selected window'],['Flagged for review',review.length,Flag,'Score ≥ '+pct(md.threshold)],['Anomalies',rows.filter(r=>r.unusual).length,ScanLine,'Isolation Forest']]
  return <>
  {mobile&&<div className="shade" onClick={()=>menu(false)}/>}
- <nav className={mobile?'show':''}><div className="brand"><div><Layers size={24}/></div>FinStream <em>AI</em></div>
+ <nav className={mobile?'show':''}><div className="brand"><div><Layers size={24}/></div>{hosted?<a href="./" style={{color:'inherit',textDecoration:'none',margin:0}}>FinStream <em>AI</em></a>:<>FinStream <em>AI</em></>}</div>
  <small>WORKSPACE</small>{nav.map(([name,Icon],i)=><button className={page===i?'active':''} key={i} aria-current={page===i?"page":undefined} onClick={()=>navigate(i)}><Icon size={18}/>{name}{i===2&&<b>{review.length}</b>}</button>)}
  {(!offline||hosted)&&<a className="lab" target="_blank" rel="noopener" href={hosted?'/evaluation.html':'/evaluation'}><BrainCircuit size={19}/>Threshold lab<ArrowUpRight size={16}/></a>}<div className="profile"><strong>AR</strong><div>Aryanish Rathore<small>Data engineering</small></div></div></nav>
  <main><header className="top"><button className="burger" aria-label="Menu" onClick={()=>menu(true)}><Menu/></button><div className="crumb">Monitoring <ChevronRight size={14}/> <b>{nav[page][0]}</b></div>
