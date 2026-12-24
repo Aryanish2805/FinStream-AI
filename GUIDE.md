@@ -222,4 +222,16 @@ The interactive tubes are inspired by [Kevin Levron’s Tubes Cursor](https://ww
 
 ## Public landing page
 
-Serve public/ as a static directory. The homepage uses local Syne and Sora fonts, a scroll-driven portal, a keyboard-accessible deck and the launcher in launcher.js. Press / to search, navigate with arrows and press Enter, or use 1 through 4 outside the input. The download link saves the self-contained dashboard. The public dashboard supports #transactions, #review, #model and #health deep links. To rebuild it from web/, use node build.cjs snapshot.json ../public/dashboard.html with synthetic data only. Preserve the separate landing page at public/index.html.
+The hosted dashboard requires the cloud API. Open FinStream-Demo.html locally for the offline version. The homepage uses local Syne and Sora fonts, a scroll-driven portal, a keyboard-accessible deck and the launcher in launcher.js. Press / to search, navigate with arrows and press Enter, or use 1 through 4 outside the input. The download link saves the self-contained dashboard. The public dashboard supports #transactions, #review, #model and #health deep links. To rebuild it from web/, use node build.cjs snapshot.json ../public/dashboard.html with synthetic data only. Preserve the separate landing page at public/index.html.
+
+## Cloud deployment and checks
+
+The hosted simulator is a deterministic rolling window. Event IDs depend on the UTC second. The API reconstructs up to five prior payments per account from the preceding 30 minutes. Cold starts rebuild the window. No bank data, Kafka broker or durable event archive is involved. The homepage categories and four sample payments describe the dated offline snapshot.
+
+Run python export_cloud.py after retraining with synthetic data. Run python -m unittest with Node 24 and Python 3.12 installed. The parity test compares predictions and per-feature contributions against Python. Package cloud/api, cloud/score.js, cloud/model.gz, the cloud package files and vercel.json at the deploy root beside public/. Link a private Blob store using BLOB_READ_WRITE_TOKEN on the server only. Use separate stores for untrusted preview environments.
+
+GET /api/overview returns the window. GET /api/model returns evaluation metadata. POST /api/score accepts JSON with kind, positive integer cents and optional prior_cents. GET /api/health checks private storage and model loading. Function logs include route, status and latency.
+
+Choose Sign in and Create workspace. Copy the random bearer key to a password manager. Possession grants access. There is no email recovery. Signing out clears the key from the tab without revoking it. Re-enter the key to reload cloud marks. Guest marks do not merge. The private object contains up to 5,000 checked event IDs, with conditional writes to detect concurrent edits. No identities or payment details are saved. This is demo access control. Before handling sensitive data add identity verification, revocation, distributed rate limiting, retention policies and an audit trail.
+
+Run python monitor.py to verify public health, authentication rejection and advancing events. With docker compose up --build -d running locally, python monitor.py --stack waits for Kafka ingestion, Spark aggregates and ClickHouse reports. For local load checks start uvicorn app:app --port 8765 and run python load_check.py in a second terminal. The test sends 120 requests to loopback only.

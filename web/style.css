@@ -163,3 +163,5 @@ body nav .lab,body nav .profile strong,body nav button svg{background:#101317;co
 body nav .lab:hover,body nav button:hover svg{color:#e8913c;transform:translateY(-1px)}
 body nav button svg{background:none;transition:transform .2s}
 @media(prefers-reduced-motion:reduce){body nav button svg{transition:none;transform:none!important}}
+body .workspace input{width:100%;padding:14px;border:1px solid var(--stroke);border-radius:6px;color:var(--ink);background:var(--panel2);margin-bottom:18px}
+body nav .account{border:1px solid #ede7dc44;justify-content:center;margin:12px 0}

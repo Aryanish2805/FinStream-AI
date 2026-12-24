@@ -2,8 +2,36 @@ import TubesBackground from "./TubesBackground"
 import React,{useState as state,useEffect as effect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Sun,Moon,Layers,ArrowDownLeft,CreditCard,ArrowUpFromLine,Landmark,ChartPie,LayoutDashboard,ArrowLeftRight,ShieldAlert,Activity,BrainCircuit,Download,Search,ArrowUpRight,ChevronRight,ChevronLeft,Pause,Play,X,Wallet,ScanLine,Menu,CheckCircle2,Flag,ChartNoAxesCombined,Radio,Database} from 'lucide-react'
-const offline=!!window.snapshot
-const hosted=offline && location.protocol!=="file:"
+const hosted=!!window.snapshot && location.protocol!=="file:"
+const offline=!!window.snapshot&&!hosted
+function guestMarks(){try{return JSON.parse(localStorage.getItem('fs-checked')||'[]')}catch{return []}}
+async function request(route,key,body){
+ const res=await fetch('/api/'+route,{method:body?'POST':'GET',headers:{...(key?{Authorization:'Bearer '+key}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)})
+ const data=await res.json()
+ if(!res.ok)throw Error(data.error||'Unable to sync')
+ return data
+}
+function Workspace({token,close,session}){
+ const [key,setKey]=state(''),[error,message]=state(''),[busy,wait]=state(false),[reveal,show]=state(false)
+ async function auth(create){
+  wait(true);message('')
+  try{
+   const result=create?await request('workspace',null,{}):await request('reviews',key.trim())
+   session(result.key||key.trim(),result.ids)
+   show(create)
+  }catch(e){message(e.message)}finally{wait(false)}
+ }
+ return <div className="shade"><aside role="dialog" aria-label="Review workspace" className="workspace">
+ <header><h3>Review workspace</h3><button aria-label="Close" disabled={busy} onClick={close}><X/></button></header>
+ {token?<><p>Signed in. Review marks are stored privately. Save your key before leaving. Anyone with this key can access your marks.</p>
+ <input readOnly aria-label="Workspace key" type={reveal?'text':'password'} value={token} onFocus={e=>e.target.select()}/>
+ <button onClick={()=>show(!reveal)}>{reveal?'Hide key':'Show key'}</button> <button onClick={()=>{session('',guestMarks());setKey('');show(false)}}>Sign out</button></>:<>
+ <p>Use a private key to sync review marks across devices. Guest marks stay on this device. You will need the key again after reloading.</p>
+ <form onSubmit={e=>{e.preventDefault();auth(false)}}><input required type="password" aria-label="Workspace key" placeholder="Paste workspace key" value={key} autoComplete="off" onChange={e=>setKey(e.target.value)}/>
+ <button className="primary" disabled={busy}>Sign in</button></form><p>New here? Create a workspace and save its key. Lost keys cannot be recovered.</p>
+ <button disabled={busy} onClick={()=>auth(true)}>Create workspace</button></>}
+ <p role="status">{busy?'Connecting…':error}</p></aside></div>
+}
 const nav=[['Overview',LayoutDashboard],['Transactions',ArrowLeftRight],['Review queue',ShieldAlert],['Model performance',BrainCircuit],['Pipeline health',Activity]]
 const colors=['#978e81','#b3bfc1','#777f83','#d9c9af','#595f66']
 const kinds=['TRANSFER','CASH_OUT','PAYMENT','CASH_IN','DEBIT']
@@ -47,7 +75,7 @@ function Mix({rows,pick}){
  <div className="ring" style={{background:rows.length?'conic-gradient('+data.map(x=>x.arc).join(',')+')':'#ddd'}}><div><b>{active<0?rows.length:pct(data[active].n/(rows.length||1))}</b><small>{active<0?'Events':label(kinds[active])}</small></div></div>
  <div>{data.map(({k,n,i})=><button key={k} onMouseEnter={()=>highlight(i)} onMouseLeave={()=>highlight(-1)} onFocus={()=>highlight(i)} onBlur={()=>highlight(-1)} onClick={()=>pick(k)}><i style={{background:colors[i]}}/>{label(k)}<b>{n}</b></button>)}</div></div></article>
 }
-function Details({row,close,unit,done,toggle}){
+function Details({row,close,unit,done,toggle,token,sync}){
  effect(()=>{const fn=e=>e.key==='Escape'&&close();window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn)},[])
  const drivers=Object.entries(row.shap).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))
  return <div className="shade" onClick={close}><aside role="dialog" aria-label="Transaction details" onClick={e=>e.stopPropagation()}>
@@ -58,17 +86,17 @@ function Details({row,close,unit,done,toggle}){
  <div className="line">Rule check<b>{row.reason}</b></div>
  <h3>What influenced this score?</h3><p>SHAP contributions in log-odds. Orange raises the score, teal lowers it.</p>
  {drivers.slice(0,5).map(([name,value])=><div className="driver" key={name}><header>{name}<b>{value>0?'+':''}{value.toFixed(3)}</b></header><div><i style={{width:Math.abs(value)/(Math.abs(drivers[0][1])||1)*100+'%',background:value>0?'#eb944b':'#058375'}}/></div></div>)}
- <button className="primary" onClick={toggle}>{done?'Reopen case':'Mark as checked'}</button><p>Review status is saved in this browser only.</p></aside></div>
+ <button className="primary" disabled={sync==='Saving…'} onClick={toggle}>{done?'Reopen case':'Mark as checked'}</button><p>{sync||(token?'Private workspace':'Review status is saved in this browser only.')}</p></aside></div>
 }
 function Health({d,paused,failed}){
  const [info,set]=state({})
- effect(()=>{if(offline||paused)return
+ effect(()=>{if(offline||paused||hosted)return
  let active=true
  function update(){for(let key of ['minutes','warehouse'])fetch('/api/'+key,{signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():Promise.reject()).then(body=>{if(active)set(s=>({...s,[key]:body}))}).catch(()=>active&&set(s=>({...s,[key]:null})))}
  update();let t=setInterval(update,15000);return()=>{active=false;clearInterval(t)}},[paused])
  let spark=info.minutes?.minutes?.[0],wh=info.warehouse
  return <article><h3>Observed pipeline signals</h3><p>Based on application responses and stored events. Service processes are not probed directly.</p>
- {[['FastAPI',offline?'Offline snapshot':failed?'Unreachable':paused?'Paused':'Responding'],[d.source+' input',d.last?Math.max(0,d.now-d.last)+'s since receipt':'No live input'],['Model worker',offline?'Saved scores':d.worker?d.pending+' waiting':'Stopped'],['Spark • latest minute',spark?spark.minute_utc+' UTC':offline?'Offline':info.minutes===null?'Unavailable':info.minutes?'No snapshot':'Checking'],['ClickHouse',wh?.enabled?wh.customers.length+' top accounts returned':offline?'Offline':wh===null?'Unavailable':wh?'Disabled':'Checking']].map(([a,b])=><div className="line" key={a}>{a}<b>{b}</b></div>)}
+ {[[hosted?'Cloud API':'FastAPI',offline?'Offline snapshot':failed?'Unreachable':paused?'Paused':'Responding'],[d.source+' input',d.last?Math.max(0,d.now-d.last)+'s since receipt':'No live input'],['Model worker',snapshot?'Saved scores':d.worker?d.pending+' waiting':'Stopped'],['Spark • latest minute',spark?spark.minute_utc+' UTC':hosted?'Not connected':offline?'Offline':info.minutes===null?'Unavailable':info.minutes?'No snapshot':'Checking'],['ClickHouse',wh?.enabled?wh.customers.length+' top accounts returned':hosted?'Not connected':offline?'Offline':wh===null?'Unavailable':wh?'Disabled':'Checking']].map(([a,b])=><div className="line" key={a}>{a}<b>{b}</b></div>)}
  {wh?.enabled&&<><h3>Warehouse · top accounts</h3>{wh.customers.map(r=><div className="line" key={r.account}>{r.account}<b>₹{num(Number(r.total_paise)/100)}</b></div>)}</>}</article>
 }
 function Kind({type}){
@@ -91,10 +119,25 @@ function App(){
  effect(()=>{document.body.classList.toggle('light',light);try{localStorage.setItem('fs-label-mode',light?'light':'dark')}catch{}},[light])
 
  const [d,data]=state(window.snapshot),[failed,fail]=state(false),[paused,pause]=state(false),[page,go]=state(()=>Math.max(0,['overview','transactions','review','model','health'].indexOf(location.hash.slice(1)))),[mobile,menu]=state(false),[row,open]=state(null),[count,limit]=state(600),[q,search]=state(''),[filter,choose]=state('All types'),[status,change]=state('All scores'),[offset,move]=state(0)
- const [saved,save]=state(()=>{try{return JSON.parse(localStorage.getItem('fs-checked')||'[]')}catch{return []}})
+ const [saved,save]=state(guestMarks),[token,login]=state(''),[workspace,showWorkspace]=state(false),[sync,setSync]=state('')
+ const snapshot=d?.source==='Snapshot'
+ function session(key,ids){login(key);save(ids);setSync('')}
+ async function toggle(){
+  const checked=!saved.includes(row.id)
+  if(token){
+   setSync('Saving…')
+   try{save((await request('reviews',token,{id:row.id,checked})).ids);setSync('Saved to private workspace')}
+   catch(e){setSync('Could not save. '+e.message)}
+  }else{
+   const updated=checked?[...saved,row.id]:saved.filter(id=>id!==row.id)
+   save(updated)
+   try{localStorage.setItem('fs-checked',JSON.stringify(updated))}catch{setSync('Only saved until reload')}
+  }
+ }
+ effect(()=>{setSync('')},[row])
  effect(()=>{if(offline||paused)return
  let active=true,t
- async function load(){try{const res=await fetch('/api/overview',{signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error();const v=await res.json();if(active){data(v);fail(false)}}catch{if(active)fail(true)}finally{if(active)t=setTimeout(load,3000)}}
+ async function load(){if(document.hidden){t=setTimeout(load,5000);return}try{const res=await fetch('/api/overview',{signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error();const v=await res.json();if(active){data(v);fail(false)}}catch{if(active)fail(true)}finally{if(active)t=setTimeout(load,hosted?10000:3000)}}
  load();return()=>{active=false;clearTimeout(t)}},[paused])
  if(!d)return <main><h2>{failed?'Unable to reach FastAPI. Retrying…':'Loading FinStream…'}</h2></main>
  const rows=d.rows.slice(0,count),review=rows.filter(r=>r.review),unit=d.source==='PaySim'?'':'₹',md=d.model
@@ -106,12 +149,12 @@ function App(){
  {mobile&&<div className="shade" onClick={()=>menu(false)}/>}
  <nav className={mobile?'show':''}><div className="brand"><div><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3"><path d="M2 11Q10 4 17 10T31 9M2 17Q10 10 17 16T31 15M2 23Q10 16 17 22T31 21"/></svg></div>{hosted?<a href="./" style={{color:'inherit',textDecoration:'none',margin:0}}>FinStream <em>AI</em></a>:<>FinStream <em>AI</em></>}</div>
  <small>WORKSPACE</small>{nav.map(([name,Icon],i)=><button className={page===i?'active':''} key={i} aria-current={page===i?"page":undefined} onClick={()=>navigate(i)}><Icon size={18}/>{name}{i===2&&<b>{review.length}</b>}</button>)}
- {(!offline||hosted)&&<a className="lab" target="_blank" rel="noopener" href={hosted?'/evaluation.html':'/evaluation'}><BrainCircuit size={19}/>Threshold lab<ArrowUpRight size={16}/></a>}<div className="profile"><strong>AR</strong><div>Aryanish Rathore<small>Data engineering</small></div></div></nav>
+ {(!offline||hosted)&&<a className="lab" target="_blank" rel="noopener" href={hosted?'/evaluation.html':'/evaluation'}><BrainCircuit size={19}/>Threshold lab<ArrowUpRight size={16}/></a>}{hosted&&<button className="account" disabled={sync==="Saving…"} onClick={()=>{menu(false);showWorkspace(true)}}>{token?"My workspace":"Sign in"}</button>}<div className="profile"><strong>AR</strong><div>Aryanish Rathore<small>Data engineering</small></div></div></nav>
  <main><header className="top"><button className="burger" aria-label="Menu" onClick={()=>menu(true)}><Menu/></button><div className="crumb">Monitoring <ChevronRight size={14}/> <b>{nav[page][0]}</b></div>
- <div className="tools"><span className={'live '+(offline?'sample':failed||paused||!d.worker||!d.last||d.now-d.last>30?'muted':'')}><i/>{offline?'Synthetic demo':failed?'Disconnected':paused?'Paused':!d.worker?'Scoring stopped':d.source==='PaySim'?'Historical data':!d.last||d.now-d.last>30?'Feed idle':'Live · '+d.source}</span>
+ <div className="tools"><span className={'live '+(offline?'sample':failed||paused||!d.worker||!d.last||d.now-d.last>30?'muted':'')}><i/>{offline?'Synthetic demo':snapshot?(failed?'Offline snapshot':'Connecting…'):failed?'Disconnected':paused?'Paused':!d.worker?'Scoring stopped':d.source==='PaySim'?'Historical data':!d.last||d.now-d.last>30?'Feed idle':'Live · '+d.source}</span>
  {!offline&&<button className="outline" onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}{paused?'Resume':'Pause'}</button>}<button className="mode" aria-label={light?'Dark mode':'Light mode'} title={light?'Dark mode':'Light mode'} onClick={()=>theme(!light)}>{light?<Moon/>:<Sun/>}</button></div></header>
  <div className="content"><TubesBackground className="title"><div><h1>{page===0?'Risk overview':nav[page][0]}</h1>
- <small>{page<3?(offline?'Simulated snapshot':d.source==='PaySim'?'Historical import':'Simulated stream')+' · '+rows.length+' latest scored events · '+clock(d.now):page===3?md.source+' · Held-out evaluation':'Latest available observations'}</small></div>
+ <small>{page<3?(snapshot?'Simulated snapshot':d.source==='PaySim'?'Historical import':'Simulated stream')+' · '+rows.length+' latest scored events · '+clock(d.now):page===3?md.source+' · Held-out evaluation':'Latest available observations'}</small></div>
  {page<3&&<div className="tools"><select aria-label="Window" value={count} onChange={e=>{limit(+e.target.value);move(0)}}>{[100,300,600].map(n=><option key={n} value={n}>Last {n}</option>)}</select><button className="primary" disabled={!result.length} onClick={()=>exportRows(result)}><Download/>Export CSV</button></div>}</TubesBackground>
  {page===0&&<><section>{summary.map(([name,value,Icon,hint],i)=><button key={i} className={'stat s'+i} onClick={()=>{navigate(i===2?2:1);if(i===3)change('Unusual')}} title={['Browse transactions · chart shows distinct accounts per group','Inspect amounts','Open flagged transactions','Inspect unusual transactions'][i]}><header><span className="icon"><Icon size={18}/></span>{name}<ArrowUpRight className="jump"/></header><b className="big">{value}</b><small>{hint}</small><Spark rows={rows} index={i}/></button>)}</section>
  {rows.length>0&&rows[0].seq<8000&&<p className="cold">New accounts have limited history. Isolation Forest may flag more anomalies during startup.</p>}<div className="charts"><Trend rows={rows} unit={unit}/><Mix rows={rows} pick={k=>navigate(1,k)}/></div></>}
@@ -127,10 +170,11 @@ function App(){
  {page===3&&<><section>{['precision','recall','f1','roc_auc'].map((k,i)=><article key={k}>{['Precision','Recall','F1 score','ROC-AUC'][i]}<b className="big">{pct(md.metrics[k])}</b></article>)}</section>
  <article><h3>XGBoost · {num(md.splits[2])} test events</h3><p>These benchmark results apply to the indicated dataset. Scores are uncalibrated.</p>
  {['Correctly cleared','False alerts','Missed cases','Detected cases'].map((k,i)=><div className="line" key={k}>{k}<b>{num(md.confusion.flat()[i])}</b></div>)}
- {(!offline||hosted)&&<a href={offline?'./evaluation.html':'/evaluation'} target="_blank" rel="noopener">Explore thresholds ↗</a>}</article></>}
+ {(!offline||hosted)&&<a href={hosted?'./evaluation.html':'/evaluation'} target="_blank" rel="noopener">Explore thresholds ↗</a>}</article></>}
  {page===4&&<Health d={d} paused={paused} failed={failed}/>}
  </div></main>
- {row&&<Details row={row} close={()=>open(null)} unit={unit} done={saved.includes(row.id)} toggle={()=>{const updated=saved.includes(row.id)?saved.filter(id=>id!==row.id):[...saved,row.id];save(updated);try{localStorage.setItem('fs-checked',JSON.stringify(updated))}catch{}}}/>}
+ {row&&<Details row={row} close={()=>open(null)} unit={unit} done={saved.includes(row.id)} toggle={toggle} token={token} sync={sync}/>}
+ {workspace&&<Workspace token={token} close={()=>showWorkspace(false)} session={session}/>}
  </>
 }
 createRoot(document.getElementById('root')).render(<App/>)
