@@ -1,6 +1,7 @@
+const {windowData,minutes}=require('../stream')
 const {get,put}=require('@vercel/blob')
 const {randomBytes,createHash}=require('node:crypto')
-const {score,overview,info}=require('../score')
+const {score,info}=require('../score')
 const limits=new Map()
 function allowed(ip){
  const slot=Math.floor(Date.now()/60000)
@@ -19,14 +20,14 @@ async function api(req,res){
  if(req.method==='GET'){
   if(route==='overview'){
    res.setHeader('Cache-Control','public, max-age=0, s-maxage=3')
-   return send(200,overview())
+   return send(200,await windowData())
   }
   if(route==='model')return send(200,info)
   if(route==='health'){
    await read('reviews/healthcheck.json')
    return send(200,{status:'ok',model:info.version,store:'available',time:Date.now()})
   }
-  if(route==='minutes')return send(200,{minutes:[],enabled:false})
+  if(route==='minutes')return send(200,await minutes())
   if(route==='warehouse')return send(200,{enabled:false})
   if(route!=='reviews')return send(404,{error:'Not found'})
  }else if(req.method!=='POST')return send(405,{error:'Unsupported method'})

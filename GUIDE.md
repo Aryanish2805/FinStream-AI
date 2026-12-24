@@ -237,3 +237,11 @@ Choose Sign in and Create workspace. Copy the random bearer key to a password ma
 Run python monitor.py to verify public health, authentication rejection and advancing events. With docker compose up --build -d running locally, python monitor.py --stack waits for Kafka ingestion, Spark aggregates and ClickHouse reports. For local load checks start uvicorn app:app --port 8765 and run python load_check.py in a second terminal. The test sends 120 requests to loopback only.
 
 For local integration only, Minio.Dockerfile builds the original April 2025 MinIO release from pinned upstream source because its Docker image was retired. Keep this fixture isolated. Use maintained object storage for any hosted pipeline.
+
+## Railway trial services
+
+The private finstream-ingest broker uses apache/kafka-native:3.9.1, one partition, one replica and two-hour log retention. The stream-store Bun function consumes the transactions topic and retains up to 12 hours in SQLite at /data/feed.db on a Railway volume. Its first run seeds 40 minutes of synthetic history. The broker log is ephemeral. Check the private consumer and volume before any redeployment.
+
+The repository includes the staged Spark extension in railway/stream.ts. railway/minutes.py and railway/run.sh are designed for the apache/spark:3.5.5-python3 service every ten minutes. It reads the previous hour, deduplicates by second and sends complete 60-event aggregates to the minutes topic. This differs from the Docker warehouse workflow. A staged configuration does not mean Spark is running.
+
+The public Vercel site defaults to its own simulator. cloud/stream.js supports an optional approved read-only source through FINSTREAM_READ_ORIGIN. Without that setting it makes no external request. If configured, stale or invalid responses switch the dashboard to Simulator fallback. Test with node --test cloud/stream.test.js. Package cloud/stream.js alongside score.js on the next deployment.

@@ -90,13 +90,13 @@ function Details({row,close,unit,done,toggle,token,sync}){
 }
 function Health({d,paused,failed}){
  const [info,set]=state({})
- effect(()=>{if(offline||paused||hosted)return
+ effect(()=>{if(offline||paused||(hosted&&d.source!=='Kafka'))return
  let active=true
  function update(){for(let key of ['minutes','warehouse'])fetch('/api/'+key,{signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():Promise.reject()).then(body=>{if(active)set(s=>({...s,[key]:body}))}).catch(()=>active&&set(s=>({...s,[key]:null})))}
- update();let t=setInterval(update,15000);return()=>{active=false;clearInterval(t)}},[paused])
- let spark=info.minutes?.minutes?.[0],wh=info.warehouse
+ update();let t=setInterval(update,15000);return()=>{active=false;clearInterval(t)}},[paused,d.source])
+ let spark=hosted&&d.source!=='Kafka'?null:info.minutes?.minutes?.[0],wh=info.warehouse
  return <article><h3>Observed pipeline signals</h3><p>Based on application responses and stored events. Service processes are not probed directly.</p>
- {[[hosted?'Cloud API':'FastAPI',offline?'Offline snapshot':failed?'Unreachable':paused?'Paused':'Responding'],[d.source+' input',d.last?Math.max(0,d.now-d.last)+'s since receipt':'No live input'],['Model worker',snapshot?'Saved scores':d.worker?d.pending+' waiting':'Stopped'],['Spark • latest minute',spark?spark.minute_utc+' UTC':hosted?'Not connected':offline?'Offline':info.minutes===null?'Unavailable':info.minutes?'No snapshot':'Checking'],['ClickHouse',wh?.enabled?wh.customers.length+' top accounts returned':hosted?'Not connected':offline?'Offline':wh===null?'Unavailable':wh?'Disabled':'Checking']].map(([a,b])=><div className="line" key={a}>{a}<b>{b}</b></div>)}
+ {[[hosted?'Cloud API':'FastAPI',offline?'Offline snapshot':failed?'Unreachable':paused?'Paused':'Responding'],[d.source+' input',d.last?Math.max(0,d.now-d.last)+'s since receipt':'No live input'],['Model worker',snapshot?'Saved scores':d.worker?d.pending+' waiting':'Stopped'],['Spark • latest minute',spark?spark.minute_utc+' UTC':hosted&&(d.source!=='Kafka'||!info.minutes?.enabled)?'Not connected':offline?'Offline':info.minutes===null?'Unavailable':info.minutes?'No snapshot':'Checking'],['ClickHouse',wh?.enabled?wh.customers.length+' top accounts returned':hosted?'Not connected':offline?'Offline':wh===null?'Unavailable':wh?'Disabled':'Checking']].map(([a,b])=><div className="line" key={a}>{a}<b>{b}</b></div>)}
  {wh?.enabled&&<><h3>Warehouse · top accounts</h3>{wh.customers.map(r=><div className="line" key={r.account}>{r.account}<b>₹{num(Number(r.total_paise)/100)}</b></div>)}</>}</article>
 }
 function Kind({type}){
