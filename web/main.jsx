@@ -1,10 +1,10 @@
 import React,{useState as state,useEffect as effect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {LayoutDashboard,ArrowLeftRight,ShieldAlert,Activity,BrainCircuit,Download,Search,ArrowUpRight,ChevronRight,ChevronLeft,Pause,Play,X,Wallet,ScanLine,Menu,CheckCircle2,Flag,ChartNoAxesCombined,Radio,Database} from 'lucide-react'
+import {Sun,Moon,Layers,ArrowDownLeft,CreditCard,ArrowUpFromLine,Landmark,ChartPie,LayoutDashboard,ArrowLeftRight,ShieldAlert,Activity,BrainCircuit,Download,Search,ArrowUpRight,ChevronRight,ChevronLeft,Pause,Play,X,Wallet,ScanLine,Menu,CheckCircle2,Flag,ChartNoAxesCombined,Radio,Database} from 'lucide-react'
 const offline=!!window.snapshot
 const hosted=offline && location.protocol!=="file:"
 const nav=[['Overview',LayoutDashboard],['Transactions',ArrowLeftRight],['Review queue',ShieldAlert],['Model performance',BrainCircuit],['Pipeline health',Activity]]
-const colors=['#007d6c','#5aa4ed','#f7b447','#ae91dd','#9fbdc7']
+const colors=['#8c86ff','#49dcca','#5ba8ff','#ffb766','#ed86bd']
 const kinds=['TRANSFER','CASH_OUT','PAYMENT','CASH_IN','DEBIT']
 const label=s=>s[0]+s.slice(1).toLowerCase().replace('_',' ')
 const pct=x=>(100*x).toFixed(1)+'%'
@@ -28,22 +28,23 @@ function Trend({rows,unit}){
  const pt=values.map((v,i)=>[i*600/Math.max(1,values.length-1),174-v/top*168])
  const line=pt.map(([x,y],i)=>i?'C'+(x+pt[i-1][0])/2+' '+pt[i-1][1]+' '+(x+pt[i-1][0])/2+' '+y+' '+x+' '+y:'M0 '+y).join(' ')
  const idx=hover===null?pt.length-1:Math.min(pt.length-1,hover)
- return <article className="trend"><header><h3>Transaction activity</h3><select value={metric} onChange={e=>set(e.target.value)}><option>Volume</option><option>Reviews</option></select></header>
+ return <article className="trend"><header><h3><ChartNoAxesCombined/>Transaction activity</h3><select value={metric} onChange={e=>set(e.target.value)}><option>Volume</option><option>Reviews</option></select></header>
  <small>{size} events per group · oldest to newest</small>
  <div className="plot" onMouseLeave={()=>over(null)} onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();over(Math.max(0,Math.round((e.clientX-r.left)/r.width*(pt.length-1))))}}>
  {[4,3,2,1,0].map(i=>{let n=top*i/4;return <div key={i} className="grid" style={{top:(174-i*42)/1.8+'%'}}><small>{n>=1000?+(n/1000).toFixed(1)+'k':+n.toFixed(1)}</small></div>})}
- {pt.length>0&&<><svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stopColor="#00a687" stopOpacity=".32"/><stop offset="1" stopColor="#00a687" stopOpacity=".015"/></linearGradient></defs>
- <path d={line+' L600 174 H0 Z'} fill="url(#fade)"/><path d={line} stroke="#008471" strokeWidth="2.6" fill="none" vectorEffect="non-scaling-stroke"/></svg>
+ {pt.length>0&&<><svg viewBox="0 0 600 180" preserveAspectRatio="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stopColor="var(--accent)" stopOpacity=".32"/><stop offset="1" stopColor="var(--accent)" stopOpacity=".015"/></linearGradient></defs>
+ <path d={line+' L600 174 H0 Z'} fill="url(#fade)"/><path d={line} className="curve" stroke="var(--accent)" strokeWidth="2.6" fill="none" vectorEffect="non-scaling-stroke"/></svg>
  <div className="pointer" style={{left:pt[idx][0]/6+'%',top:pt[idx][1]/1.8+'%'}}>{hover!==null&&<strong>{metric==='Volume'?unit:''}{num(values[idx])}</strong>}</div></>}
  </div><footer>{[0,.5,1].map(f=><small key={f}>{groups.length?'#'+groups[Math.round(f*(groups.length-1))][0].seq:'—'}</small>)}</footer></article>
 }
 function Mix({rows,pick}){
+ const [active,highlight]=state(-1)
  let start=0
  const data=kinds.map((k,i)=>{let n=rows.filter(r=>r.kind===k).length,frac=n/(rows.length||1)*100
- const arc=colors[i]+' '+start+'% '+(start+=frac)+'%';return {k,n,arc,i}})
- return <article><h3>Transaction mix</h3><small>Choose a type to inspect</small><div className="mix">
- <div className="ring" style={{background:rows.length?'conic-gradient('+data.map(x=>x.arc).join(',')+')':'#ddd'}}><div><b>{rows.length}</b><small>Events</small></div></div>
- <div>{data.map(({k,n,i})=><button key={k} onClick={()=>pick(k)}><i style={{background:colors[i]}}/>{label(k)}<b>{n}</b></button>)}</div></div></article>
+ const arc=(active<0||active===i?colors[i]:colors[i]+'49')+' '+start+'% '+(start+=frac)+'%';return {k,n,arc,i}})
+ return <article><h3><ChartPie/>Transaction mix</h3><small>Choose a type to inspect</small><div className="mix">
+ <div className="ring" style={{background:rows.length?'conic-gradient('+data.map(x=>x.arc).join(',')+')':'#ddd'}}><div><b>{active<0?rows.length:pct(data[active].n/(rows.length||1))}</b><small>{active<0?'Events':label(kinds[active])}</small></div></div>
+ <div>{data.map(({k,n,i})=><button key={k} onMouseEnter={()=>highlight(i)} onMouseLeave={()=>highlight(-1)} onFocus={()=>highlight(i)} onBlur={()=>highlight(-1)} onClick={()=>pick(k)}><i style={{background:colors[i]}}/>{label(k)}<b>{n}</b></button>)}</div></div></article>
 }
 function Details({row,close,unit,done,toggle}){
  effect(()=>{const fn=e=>e.key==='Escape'&&close();window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn)},[])
@@ -69,7 +70,25 @@ function Health({d,paused,failed}){
  {[['FastAPI',offline?'Offline snapshot':failed?'Unreachable':paused?'Paused':'Responding'],[d.source+' input',d.last?Math.max(0,d.now-d.last)+'s since receipt':'No live input'],['Model worker',offline?'Saved scores':d.worker?d.pending+' waiting':'Stopped'],['Spark • latest minute',spark?spark.minute_utc+' UTC':offline?'Offline':info.minutes===null?'Unavailable':info.minutes?'No snapshot':'Checking'],['ClickHouse',wh?.enabled?wh.customers.length+' top accounts returned':offline?'Offline':wh===null?'Unavailable':wh?'Disabled':'Checking']].map(([a,b])=><div className="line" key={a}>{a}<b>{b}</b></div>)}
  {wh?.enabled&&<><h3>Warehouse · top accounts</h3>{wh.customers.map(r=><div className="line" key={r.account}>{r.account}<b>₹{num(Number(r.total_paise)/100)}</b></div>)}</>}</article>
 }
+function Kind({type}){
+ const i=kinds.indexOf(type),Icon=[ArrowUpRight,ArrowUpFromLine,CreditCard,ArrowDownLeft,Landmark][i]||ArrowLeftRight
+ return <span className="kind"><Icon size={14} style={{color:colors[i]}}/>{label(type)}</span>
+}
+function Spark({rows,index}){
+ const data=rows.slice().reverse(),step=Math.max(1,Math.floor(data.length/15)),values=[]
+ for(let i=0;i+step<=data.length;i+=step){
+  const part=data.slice(i,i+step)
+  values.push(index===0?new Set(part.map(x=>x.account)).size:index===1?sum(part):part.filter(x=>index===2?x.review:x.unusual).length)
+ }
+ if(values.length<2)return null
+ const low=Math.min(...values),span=Math.max(...values)-low||1
+ const path=values.map((v,i)=>(i?'L':'M')+i*88/(values.length-1)+' '+(26-(v-low)*23/span)).join(' ')
+ return <svg className="spark" viewBox="0 0 88 30" aria-hidden="true"><defs><linearGradient id={'mini'+index} x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".34"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs><path d={path+' L88 30 H0 Z'} fill={'url(#mini'+index+')'}/><path d={path} stroke="currentColor" fill="none" strokeWidth="1.8" strokeLinejoin="round"/></svg>
+}
 function App(){
+ const [light,theme]=state(()=>{try{return localStorage.getItem('fs-mode')==='light'}catch{return false}})
+ effect(()=>{document.body.classList.toggle('light',light);try{localStorage.setItem('fs-mode',light?'light':'dark')}catch{}},[light])
+
  const [d,data]=state(window.snapshot),[failed,fail]=state(false),[paused,pause]=state(false),[page,go]=state(0),[mobile,menu]=state(false),[row,open]=state(null),[count,limit]=state(600),[q,search]=state(''),[filter,choose]=state('All types'),[status,change]=state('All scores'),[offset,move]=state(0)
  const [saved,save]=state(()=>{try{return JSON.parse(localStorage.getItem('fs-checked')||'[]')}catch{return []}})
  effect(()=>{if(offline||paused)return
@@ -84,24 +103,24 @@ function App(){
  const summary=[['Transactions',rows.length,ArrowLeftRight,'Scored events'],['Total volume',unit+num(Math.round(sum(rows))),Wallet,'In selected window'],['Flagged for review',review.length,Flag,'Score ≥ '+pct(md.threshold)],['Anomalies',rows.filter(r=>r.unusual).length,ScanLine,'Isolation Forest']]
  return <>
  {mobile&&<div className="shade" onClick={()=>menu(false)}/>}
- <nav className={mobile?'show':''}><div className="brand"><div><Activity size={24}/></div>FinStream <em>AI</em></div>
- <small>WORKSPACE</small>{nav.map(([name,Icon],i)=><button className={page===i?'active':''} key={i} onClick={()=>navigate(i)}><Icon size={18}/>{name}{i===2&&<b>{review.length}</b>}</button>)}
- <div className="profile"><strong>AR</strong><div>Aryanish Rathore<small>Data engineering</small></div></div></nav>
+ <nav className={mobile?'show':''}><div className="brand"><div><Layers size={24}/></div>FinStream <em>AI</em></div>
+ <small>WORKSPACE</small>{nav.map(([name,Icon],i)=><button className={page===i?'active':''} key={i} aria-current={page===i?"page":undefined} onClick={()=>navigate(i)}><Icon size={18}/>{name}{i===2&&<b>{review.length}</b>}</button>)}
+ {(!offline||hosted)&&<a className="lab" target="_blank" rel="noopener" href={hosted?'/evaluation.html':'/evaluation'}><BrainCircuit size={19}/>Threshold lab<ArrowUpRight size={16}/></a>}<div className="profile"><strong>AR</strong><div>Aryanish Rathore<small>Data engineering</small></div></div></nav>
  <main><header className="top"><button className="burger" aria-label="Menu" onClick={()=>menu(true)}><Menu/></button><div className="crumb">Monitoring <ChevronRight size={14}/> <b>{nav[page][0]}</b></div>
- <div className="tools"><span className={'live '+(failed||paused||!d.worker||!d.last||d.now-d.last>30?'muted':'')}><i/>{offline?'Synthetic demo':failed?'Disconnected':paused?'Paused':!d.worker?'Scoring stopped':d.source==='PaySim'?'Historical data':!d.last||d.now-d.last>30?'Feed idle':'Live · '+d.source}</span>
- {!offline&&<button className="outline" onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}{paused?'Resume':'Pause'}</button>}</div></header>
+ <div className="tools"><span className={'live '+(offline?'sample':failed||paused||!d.worker||!d.last||d.now-d.last>30?'muted':'')}><i/>{offline?'Synthetic demo':failed?'Disconnected':paused?'Paused':!d.worker?'Scoring stopped':d.source==='PaySim'?'Historical data':!d.last||d.now-d.last>30?'Feed idle':'Live · '+d.source}</span>
+ {!offline&&<button className="outline" onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}{paused?'Resume':'Pause'}</button>}<button className="mode" aria-label={light?'Dark mode':'Light mode'} title={light?'Dark mode':'Light mode'} onClick={()=>theme(!light)}>{light?<Moon/>:<Sun/>}</button></div></header>
  <div className="content"><header className="title"><div><h1>{page===0?'Risk overview':nav[page][0]}</h1>
  <small>{page<3?(offline?'Simulated snapshot':d.source==='PaySim'?'Historical import':'Simulated stream')+' · '+rows.length+' latest scored events · '+clock(d.now):page===3?md.source+' · Held-out evaluation':'Latest available observations'}</small></div>
  {page<3&&<div className="tools"><select aria-label="Window" value={count} onChange={e=>{limit(+e.target.value);move(0)}}>{[100,300,600].map(n=><option key={n} value={n}>Last {n}</option>)}</select><button className="primary" disabled={!result.length} onClick={()=>exportRows(result)}><Download/>Export CSV</button></div>}</header>
- {page===0&&<><section>{summary.map(([name,value,Icon,hint],i)=><article key={i}><header>{name}<div className={'icon c'+i}><Icon size={18}/></div></header><b className="big">{value}</b><small>{hint}</small></article>)}</section>
+ {page===0&&<><section>{summary.map(([name,value,Icon,hint],i)=><button key={i} className={'stat s'+i} onClick={()=>{navigate(i===2?2:1);if(i===3)change('Unusual')}} title={['Browse transactions · chart shows distinct accounts per group','Inspect amounts','Open flagged transactions','Inspect unusual transactions'][i]}><header><span className="icon"><Icon size={18}/></span>{name}<ArrowUpRight className="jump"/></header><b className="big">{value}</b><small>{hint}</small><Spark rows={rows} index={i}/></button>)}</section>
  {rows.length>0&&rows[0].seq<8000&&<p className="cold">New accounts have limited history. Isolation Forest may flag more anomalies during startup.</p>}<div className="charts"><Trend rows={rows} unit={unit}/><Mix rows={rows} pick={k=>navigate(1,k)}/></div></>}
- {page<3&&<article className="table"><header><h3>{page===2?'Model flags':'Transaction feed'}</h3><div className="tools">
+ {page<3&&<article className="table"><header><h3><Radio/>{page===2?'Model flags':'Transaction feed'}</h3><div className="tools">
  <label><Search size={15}/><input aria-label="Search" placeholder="Account or ID" value={q} onChange={e=>{search(e.target.value);move(0)}}/></label>
  <select aria-label="Type" value={filter} onChange={e=>{choose(e.target.value);move(0)}}><option>All types</option>{kinds.map(k=><option key={k} value={k}>{label(k)}</option>)}</select>
  <select aria-label="Status" value={status} onChange={e=>{change(e.target.value);move(0)}}>{['All scores','Review','Unusual','Checked','Unchecked'].map(k=><option key={k}>{k}</option>)}</select></div></header>
  <div className="scroll"><table><thead><tr>{['Transaction','Account','Type','Amount','Risk score','Status','Received',''].map(k=><th key={k}>{k}</th>)}</tr></thead>
  <tbody>{result.slice(start,start+size).map(r=><tr tabIndex={0} key={r.id} onClick={()=>open(r)} onKeyDown={e=>e.key==='Enter'&&open(r)}>
- <td className="mono">{r.id.slice(0,9)}</td><td>{r.account}</td><td>{label(r.kind)}</td><td>{unit}{num(r.cents/100)}</td><td><span className="bar"><i style={{width:pct(r.score),background:r.review?'#ed8841':'#119985'}}/></span>{pct(r.score)}</td>
+ <td className="mono">{r.id.slice(0,9)}</td><td>{r.account}</td><td><Kind type={r.kind}/></td><td>{unit}{num(r.cents/100)}</td><td><span className="bar"><i style={{width:pct(r.score),background:r.review?'#ed8841':'#119985'}}/></span>{pct(r.score)}</td>
  <td><span className={'pill '+(r.review?'warn':'')}>{r.review?'Review':'Below threshold'}</span>{saved.includes(r.id)&&<CheckCircle2 size={14}/>}</td><td>{clock(r.received)}</td><td><ChevronRight size={15}/></td></tr>)}</tbody></table></div>
  <footer><small>{result.length?(start+1)+'–'+Math.min(start+size,result.length)+' of '+result.length:'No matching events'}</small><div className="tools"><button aria-label="Previous" disabled={!start} onClick={()=>move(start-size)}><ChevronLeft/></button><button aria-label="Next" disabled={start+size>=result.length} onClick={()=>move(start+size)}><ChevronRight/></button></div></footer></article>}
  {page===3&&<><section>{['precision','recall','f1','roc_auc'].map((k,i)=><article key={k}>{['Precision','Recall','F1 score','ROC-AUC'][i]}<b className="big">{pct(md.metrics[k])}</b></article>)}</section>
