@@ -36,7 +36,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-Open http://127.0.0.1:8000. The dashboard is prebuilt. For Kafka, Spark, MinIO, PostgreSQL, ClickHouse and Airflow, follow the [full setup guide](GUIDE.md). The complete Docker stack still needs a live integration run.
+Open http://127.0.0.1:8000. The dashboard is prebuilt. For Kafka, Spark, MinIO, PostgreSQL, ClickHouse and Airflow, follow the [full setup guide](GUIDE.md). The [base Compose integration run](https://github.com/Aryanish2805/FinStream-AI/actions/runs/51648183620) verified Kafka input, Spark aggregates, three Parquet layers and ClickHouse results. The optional Airflow overlay is outside that test.
 
 ## Model evaluation
 
